@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Avisos WhatsApp</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #667085; --line: #e4e7ec;
+      --accent: #1f7a4d; --accent-text: #ffffff; --ok: #067647; --warn: #b54708; --bad: #b42318; --chip: #eef2f7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f141c; --card: #171d27; --text: #e6e9ef; --muted: #98a2b3; --line: #2a3341;
+        --accent: #3fb47a; --accent-text: #08110c; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --chip: #223043;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f141c; --card: #171d27; --text: #e6e9ef; --muted: #98a2b3; --line: #2a3341;
+      --accent: #3fb47a; --accent-text: #08110c; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --chip: #223043;
+    }
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    nav.tabs { display: flex; gap: 2px; padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--line); overflow-x: auto; }
+    nav.tabs button { background: none; color: var(--muted); border-radius: 0; border-bottom: 2px solid transparent; padding: 10px 12px; white-space: nowrap; }
+    nav.tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    .grid { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .grid > * { min-width: 0; }
+    body { overflow-x: hidden; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+    .card.destacada { border-color: var(--accent); }
+    .card.aviso { border-color: var(--warn); }
+    form { display: grid; gap: 10px; }
+    label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+    input, select, textarea, button { font: inherit; color: inherit; }
+    input, select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; min-width: 0; }
+    textarea { min-height: 110px; resize: vertical; }
+    button, a.boton { background: var(--accent); color: var(--accent-text); border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+    button.sec, a.boton.sec { background: var(--chip); color: var(--text); }
+    button.grande { padding: 13px; font-weight: 700; letter-spacing: .05em; width: 100%; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .segmentos { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .segmentos button { flex: 1; border-radius: 0; background: var(--card); color: var(--muted); }
+    .segmentos button.on { background: var(--accent); color: var(--accent-text); }
+    .lista { display: grid; gap: 8px; }
+    .lista > * { min-width: 0; }
+    .item { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; background: var(--card); text-align: left; color: var(--text); width: 100%; }
+    .item.sel { border-color: var(--accent); }
+    .item .linea1 { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+    .item .linea2 { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 600; background: var(--chip); white-space: nowrap; }
+    .badge.asignado { color: var(--warn); } .badge.en_curso { color: var(--accent); } .badge.resuelto { color: var(--ok); } .badge.cerrado { color: var(--muted); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .error { color: var(--bad); font-size: 14px; }
+    .exito { color: var(--ok); font-size: 14px; }
+    .tl { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .tl li { border-left: 3px solid var(--line); padding: 2px 0 2px 10px; }
+    .tl li.respuesta { border-left-color: var(--accent); }
+    .tl li.estado { border-left-color: var(--warn); }
+    .tl .nota { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .texto-aviso { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border-radius: 8px; padding: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 12px; }
+    #cargando { padding: 40px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Avisos WhatsApp</h1>
+    <div class="row">
+      <label style="grid-auto-flow: column; align-items: center;">Soy
+        <select id="selQuien"></select>
+      </label>
+      <button class="sec" id="btnRecargar" title="Volver a cargar los datos">Actualizar</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-vista="vistaAvisos" class="on">Avisos</button>
+    <button data-vista="vistaProveedores">Proveedores</button>
+    <button data-vista="vistaAjustes">Ajustes</button>
+  </nav>
+
+  <main>
+    <div id="cargando">Cargando…</div>
+    <p id="errorGeneral" class="error" hidden></p>
+
+    <!-- Primera vez: conectar con el repositorio de datos -->
+    <section id="vistaConexion" hidden>
+      <div class="card destacada" style="max-width: 560px;">
+        <h2>Conectar con los datos</h2>
+        <p class="muted">Los avisos se guardan en un repositorio privado de GitHub. Esta página no guarda ningún dato: solo los lee y los escribe allí con su clave de acceso, que queda guardada en este dispositivo.</p>
+        <form id="formConexion">
+          <label>Usuario de GitHub dueño de los datos<input name="propietario" required autocomplete="off" autocapitalize="off"></label>
+          <label>Repositorio de datos<input name="repo" required autocomplete="off" autocapitalize="off"></label>
+          <label>Clave de acceso (token de GitHub)<input name="token" type="password" required autocomplete="off"></label>
+          <button>Conectar</button>
+          <p id="errorConexion" class="error" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="vistaAvisos" hidden>
+      <div id="recordatorios" class="card aviso" hidden>
+        <h2>Pendientes de recordatorio</h2>
+        <p class="muted">Llevan 3 días o más sin novedades. Al pulsar «Recordar» se abre WhatsApp con el mensaje preparado y queda registrado.</p>
+        <div class="lista" id="listaRecordatorios"></div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="card destacada">
+            <h2>Nuevo aviso</h2>
+            <div class="segmentos" id="segTipo" style="margin-bottom: 10px;">
+              <button type="button" data-tipo="incidencia" class="on">A un proveedor</button>
+              <button type="button" data-tipo="encargo">A un compañero</button>
+            </div>
+            <form id="formEnvio">
+              <label id="lblProveedor">Proveedor<select name="proveedor"></select></label>
+              <label id="lblCompanero" hidden>Compañero<select name="companero"></select></label>
+              <label id="lblComunidad">Comunidad<select name="comunidad"></select></label>
+              <label>Aviso o incidencia<textarea name="texto" placeholder="Describe la incidencia…"></textarea></label>
+              <button class="grande">ENVIAR</button>
+              <p class="muted">Se guarda con un código (AV-0001…) y se abre WhatsApp con el mensaje ya escrito.</p>
+              <div id="resultadoEnvio"></div>
+            </form>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+              <h2 style="margin: 0;">Avisos</h2>
+              <select id="filtroEstado" style="width: auto;">
+                <option value="abiertos">Pendientes</option>
+                <option value="">Todos</option>
+                <option value="asignado">Enviado, sin respuesta</option>
+                <option value="en_curso">En curso</option>
+                <option value="resuelto">Resuelto</option>
+                <option value="cerrado">Cerrado</option>
+              </select>
+            </div>
+            <input id="buscar" placeholder="Buscar por código, comunidad, proveedor o texto" style="margin-bottom: 10px;">
+            <div class="lista" id="listaAvisos"></div>
+          </div>
+          <div class="card" id="detalle" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vistaProveedores" hidden>
+      <div class="grid">
+        <div class="card destacada">
+          <h2>Dar de alta un proveedor</h2>
+          <form id="formProveedor">
+            <label>Nombre<input name="nombre" required></label>
+            <label>Teléfono de WhatsApp<input name="telefono" required inputmode="tel" placeholder="600 11 22 33"></label>
+            <label>Oficio (opcional)<input name="oficio" placeholder="Fontanería, ascensores…"></label>
+            <button>Guardar proveedor</button>
+            <p id="resultadoProveedor"></p>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Proveedores</h2>
+          <table><thead><tr><th>Nombre</th><th>Oficio</th><th>Teléfono</th></tr></thead><tbody id="tablaProveedores"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="vistaAjustes" hidden>
+      <div class="card" style="max-width: 560px;">
+        <h2>Ajustes</h2>
+        <p class="muted" id="infoConexion"></p>
+        <p><a id="enlaceHistorial" target="_blank" rel="noopener">Ver el historial completo de cambios en GitHub</a></p>
+        <button class="sec" id="btnDesconectar">Olvidar la clave en este dispositivo</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
