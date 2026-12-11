@@ -88,8 +88,12 @@ export function interpretarRespuesta(texto) {
   return null;
 }
 
+export function saludo(aviso) {
+  return `Buenas, ${aviso.destinatario.nombre}.`;
+}
+
 export function textoAviso(aviso) {
-  const lineas = [`Aviso ${aviso.codigo}`];
+  const lineas = [saludo(aviso), '', `Aviso ${aviso.codigo}`];
   if (aviso.comunidad) lineas.push(`Comunidad: ${aviso.comunidad}`);
   lineas.push('', aviso.texto, '');
   if (aviso.tipo === 'encargo') {
@@ -102,6 +106,8 @@ export function textoAviso(aviso) {
 
 export function textoRecordatorio(aviso) {
   return [
+    saludo(aviso),
+    '',
     `Recordatorio del aviso ${aviso.codigo}` + (aviso.comunidad ? ` (${aviso.comunidad})` : ''),
     '',
     aviso.texto,

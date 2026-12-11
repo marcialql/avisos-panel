@@ -13,6 +13,7 @@ import {
   enlaceWhatsApp,
   anadirProveedor,
   textoAviso,
+  textoRecordatorio,
   ErrorAviso,
 } from '../js/logica.js';
 
@@ -112,4 +113,10 @@ test('proveedores: alta ordenada y sin teléfonos repetidos', () => {
   p = anadirProveedor(p, { nombre: 'Alfa', telefono: '600000002', oficio: 'Ascensores' });
   assert.deepEqual(p.map((x) => x.nombre), ['Alfa', 'Zeta']);
   assert.throws(() => anadirProveedor(p, { nombre: 'Otro', telefono: '+34 600 000 001' }), /ya está/);
+});
+
+test('cada mensaje empieza por Buenas y el nombre del destinatario', () => {
+  const { aviso } = crearAviso(datosVacios(), base);
+  assert.ok(textoAviso(aviso).startsWith('Buenas, Fontanería Pérez.\n\nAviso AV-0001\n'));
+  assert.ok(textoRecordatorio(aviso).startsWith('Buenas, Fontanería Pérez.\n\nRecordatorio del aviso AV-0001'));
 });
