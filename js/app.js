@@ -435,6 +435,14 @@ function iniciar() {
       await conectar(conexion);
       guardarLocal('conexion', JSON.stringify(conexion));
       f.token.value = '';
+      await pedirAlmacenamientoPersistente();
+      if (!claveRecordada()) {
+        mostrarError(
+          new Error(
+            'Este navegador no deja guardar la clave y la volverá a pedir. Abre la página en Safari o Chrome (no dentro de WhatsApp ni en modo privado) y añádela a la pantalla de inicio.',
+          ),
+        );
+      }
     } catch (e) {
       pedirConexion(e);
     } finally {
@@ -464,6 +472,8 @@ function iniciar() {
     });
   }
 
+  $('btnReintentar').addEventListener('click', () => location.reload());
+
   const conexion = leerConexion();
   const fin = () => ($('cargando').hidden = true);
   if (!conexion) {
@@ -471,9 +481,36 @@ function iniciar() {
     pedirConexion();
     return;
   }
+  // Solo se vuelve a pedir la clave si GitHub la rechaza. Si falla la red, se conserva y se ofrece reintentar.
   conectar(conexion)
-    .catch((e) => pedirConexion(e))
+    .catch((e) => {
+      if (e.status === 401 || e.status === 403) {
+        guardarLocal('conexion', null);
+        pedirConexion(new Error('La clave guardada ya no sirve (ha caducado o se ha borrado en GitHub). Pega una nueva.'));
+      } else {
+        mostrarError(new Error('No se ha podido conectar con GitHub. Comprueba la conexión a internet y pulsa Reintentar. La clave sigue guardada.'));
+        $('btnReintentar').hidden = false;
+      }
+    })
     .finally(fin);
+}
+
+// Comprueba que el navegador guarda de verdad la clave. En modo privado, o en el navegador
+// que abren WhatsApp, Gmail, etc. por dentro, se borra al cerrar y la pediría siempre.
+function claveRecordada() {
+  try {
+    return localStorage.getItem('conexion') !== null;
+  } catch {
+    return false;
+  }
+}
+
+async function pedirAlmacenamientoPersistente() {
+  try {
+    if (navigator.storage && navigator.storage.persist) await navigator.storage.persist();
+  } catch {
+    /* no disponible en este navegador */
+  }
 }
 
 iniciar();

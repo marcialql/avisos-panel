@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Avisos WhatsApp</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Avisos">
+  <meta name="theme-color" content="#1f7a4d">
   <style>
     :root {
       --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #667085; --line: #e4e7ec;
@@ -95,6 +100,7 @@
   <main>
     <div id="cargando">Cargando…</div>
     <p id="errorGeneral" class="error" hidden></p>
+    <p><button id="btnReintentar" hidden>Reintentar</button></p>
 
     <!-- Primera vez: conectar con el repositorio de datos -->
     <section id="vistaConexion" hidden>
