@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Avisos WhatsApp</title>
   <style>
@@ -33,13 +33,16 @@
     .grid { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 16px; align-items: start; }
     @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     .grid > * { min-width: 0; }
-    body { overflow-x: hidden; }
+    html, body { overflow-x: hidden; max-width: 100%; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
     .card.destacada { border-color: var(--accent); }
     .card.aviso { border-color: var(--warn); }
     form { display: grid; gap: 10px; }
     label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
     input, select, textarea, button { font: inherit; color: inherit; }
+    /* 16px o más: el iPhone no amplía la pantalla al tocar un campo */
+    input, select, textarea { font-size: 16px; }
     input, select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; min-width: 0; }
     textarea { min-height: 110px; resize: vertical; }
     button, a.boton { background: var(--accent); color: var(--accent-text); border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
@@ -54,7 +57,7 @@
     .lista > * { min-width: 0; }
     .item { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; background: var(--card); text-align: left; color: var(--text); width: 100%; }
     .item.sel { border-color: var(--accent); }
-    .item .linea1 { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+    .item .linea1 { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-weight: 600; }
     .item .linea2 { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .badge { display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 600; background: var(--chip); white-space: nowrap; }
     .badge.asignado { color: var(--warn); } .badge.en_curso { color: var(--accent); } .badge.resuelto { color: var(--ok); } .badge.cerrado { color: var(--muted); }
